@@ -1,0 +1,6 @@
+node_modules/
+dist/
+/*.pdf
+*.tsbuildinfo
+Diarios-de-Bordo/
+.DS_Store

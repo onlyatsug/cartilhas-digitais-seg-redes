@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Cartilhas digitais gratuitas de Segurança da Informação e Prevenção a Golpes Digitais produzidas pelo Instituto de Computação da UFMT — para crianças, jovens, adultos e idosos."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Cartilhas de Segurança da Informação · IC/UFMT</title>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('ufmt-a11y-prefs');
+          var prefs = raw ? JSON.parse(raw) : {};
+          var root = document.documentElement;
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var prefersMoreContrast =
+            window.matchMedia && window.matchMedia('(prefers-contrast: more)').matches;
+
+          var themeMode = prefs.themeMode || 'system';
+          var resolvedTheme =
+            themeMode === 'system' ? (prefersDark ? 'dark' : 'light') : themeMode;
+          var contrastMode =
+            prefs.contrastMode || (prefersMoreContrast ? 'high-dark' : 'standard');
+          var cvdMode = prefs.cvdMode || 'none';
+          var spacing = prefs.wideSpacing ? 'wide' : 'normal';
+          var reduceMotion = prefs.forceReduceMotion ? 'true' : 'false';
+          var fontScale = prefs.fontScale || 100;
+
+          root.setAttribute('data-theme', resolvedTheme);
+          root.setAttribute('data-contrast', contrastMode);
+          root.setAttribute('data-cvd', cvdMode);
+          root.setAttribute('data-spacing', spacing);
+          root.setAttribute('data-reduce-motion', reduceMotion);
+          root.style.fontSize = fontScale + '%';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
