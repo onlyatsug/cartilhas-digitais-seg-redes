@@ -141,7 +141,7 @@ export function Navbar({
                 e.preventDefault();
                 onNavigateHomeSection('cartilhas');
               }}
-              aria-label="Ir para a seção de download das 4 cartilhas digitais"
+              aria-label="Ir para a seção de download das 5 cartilhas digitais"
               className="inline-flex min-h-[44px] items-center rounded-full bg-cta-bg px-5 py-2 text-sm font-bold text-cta-text shadow-sm transition-colors hover:bg-cta-hover"
             >
               Baixar Cartilhas

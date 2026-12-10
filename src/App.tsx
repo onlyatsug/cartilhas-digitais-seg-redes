@@ -21,10 +21,9 @@ function getViewFromHash(): AppView {
 }
 
 function getBookletFromHash(): Booklet | null {
-  const match = window.location.hash.match(/^#cartilha=(criancas|jovens|adultos|idosos)$/);
+  const match = window.location.hash.match(/^#cartilha=([a-z-]+)$/);
   if (!match) return null;
-  const id = match[1] as AudienceId;
-  return BOOKLETS.find((b) => b.id === id) ?? null;
+  return BOOKLETS.find((b) => b.id === match[1]) ?? null;
 }
 
 const OBSERVED_SECTION_IDS = ['topo', 'cartilhas', 'regra-da-pausa', 'quiz', 'sobre'];

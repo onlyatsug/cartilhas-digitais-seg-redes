@@ -68,7 +68,7 @@ export function HeroSection() {
           </h1>
 
           <p className="mt-5 max-w-2xl text-[clamp(1.05rem,1.8vw,1.3rem)] font-normal leading-relaxed text-white/95">
-            Quatro cartilhas digitais gratuitas em PDF para ajudar crianças, jovens, adultos e
+            Cinco cartilhas digitais gratuitas em PDF para ajudar crianças, jovens, adultos e
             pessoas idosas a navegar com autonomia, reconhecer golpes e prevenir a engenharia
             social.
           </p>
@@ -117,10 +117,10 @@ export function HeroSection() {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:flex-col">
               <a
                 href="#cartilhas"
-                aria-label="Explorar as 4 cartilhas digitais de segurança da informação"
+                aria-label="Explorar as 5 cartilhas digitais de segurança da informação"
                 className="focus-dark motion-safe-transform inline-flex items-center justify-center gap-2 rounded-md bg-leaf px-6 py-3.5 text-base font-bold text-cloud shadow-md transition-colors hover:bg-leaf-hover"
               >
-                Explorar as 4 Cartilhas
+                Explorar as 5 Cartilhas
                 <ArrowDown className="h-5 w-5" aria-hidden="true" focusable="false" />
               </a>
 

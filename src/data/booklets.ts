@@ -1,5 +1,8 @@
 export type AudienceId = 'criancas' | 'jovens' | 'adultos' | 'idosos';
 
+/** Um público pode ter mais de uma cartilha (ex.: idosos e quem cuida deles). */
+export type BookletId = AudienceId | 'idosos-voce';
+
 export interface AudiobookInfo {
   /** Altere para `true` após adicionar o arquivo estático em public/audiobooks/ */
   available: boolean;
@@ -10,7 +13,8 @@ export interface AudiobookInfo {
 }
 
 export interface Booklet {
-  id: AudienceId;
+  id: BookletId;
+  audience: AudienceId;
   shortCategory: string;
   audienceLabel: string;
   ageNote: string;
@@ -21,8 +25,9 @@ export interface Booklet {
   pages: string;
   fileSize: string;
   pdfUrl: string;
-  printPdfUrl: string;
-  printFileSize: string;
+  /** Omitir quando não houver versão separada para impressão. */
+  printPdfUrl?: string;
+  printFileSize?: string;
   downloadFilename: string;
   coverUrl: string;
   coverAlt: string;
@@ -42,6 +47,7 @@ const DEFAULT_AUDIO_UNAVAILABLE_REASON =
 export const BOOKLETS: Booklet[] = [
   {
     id: 'criancas',
+    audience: 'criancas',
     shortCategory: 'Crianças',
     audienceLabel: 'Pais e Responsáveis · Crianças (0 a 7 anos)',
     ageNote: 'Primeira Infância (0–7 anos)',
@@ -81,6 +87,7 @@ export const BOOKLETS: Booklet[] = [
   },
   {
     id: 'jovens',
+    audience: 'jovens',
     shortCategory: 'Jovens',
     audienceLabel: 'Adolescentes e Jovens',
     ageNote: 'Redes Sociais, Jogos e Compras',
@@ -120,6 +127,7 @@ export const BOOKLETS: Booklet[] = [
   },
   {
     id: 'adultos',
+    audience: 'adultos',
     shortCategory: 'Adultos',
     audienceLabel: 'Público Adulto',
     ageNote: 'Finanças, WhatsApp e Trabalho',
@@ -159,9 +167,10 @@ export const BOOKLETS: Booklet[] = [
   },
   {
     id: 'idosos',
+    audience: 'idosos',
     shortCategory: 'Idosos',
-    audienceLabel: 'Pessoas Idosas e Familiares',
-    ageNote: 'Acolhimento e Proteção Familiar',
+    audienceLabel: 'Familiares e Cuidadores de Pessoas Idosas',
+    ageNote: 'Para quem cuida: acolhimento e proteção',
     title: 'Golpe Não Tem Idade',
     subtitle: 'Proteja quem você ama com diálogo sem julgamentos e passos simples no celular',
     description:
@@ -185,6 +194,44 @@ export const BOOKLETS: Booklet[] = [
       available: false,
       audioUrl: './audiobooks/idosos.m4a',
       vttUrl: './audiobooks/idosos.vtt',
+      durationLabel: 'Em breve',
+      unavailableReason: DEFAULT_AUDIO_UNAVAILABLE_REASON,
+    },
+    accent: {
+      barClass: 'bg-[#D99B26]',
+      pillClass: 'audience-pill bg-gold-soft text-gold-ink border border-[#F3D382]',
+      stripBgClass: 'bg-[#7C4D05] hover:bg-[#613B03]',
+      stripTextClass: 'text-white',
+      dotColor: '#E2C576',
+    },
+  },
+  {
+    id: 'idosos-voce',
+    audience: 'idosos',
+    shortCategory: 'Idosos',
+    audienceLabel: 'Pessoas Idosas',
+    ageNote: 'Para a própria pessoa idosa',
+    title: 'Parece Verdade. Mas É?',
+    subtitle: 'Oito situações do dia a dia que merecem uma segunda olhada',
+    description:
+      'Escrita diretamente para a pessoa idosa, mostra por meio de histórias do cotidiano como agem golpes envolvendo empréstimo consignado, Meu INSS, WhatsApp, banco, cartão, entregas, lojas na internet e falso sequestro — e o que fazer em cada caso: pausar, verificar e pedir ajuda.',
+    highlights: [
+      'Empréstimo consignado e acesso ao Meu INSS / Gov.br',
+      'Falso familiar, falso atendente bancário e falso sequestro',
+      'Fraude com cartão, falso delivery e lojas falsas',
+      'Percebi que era um golpe: o que fazer e telefones úteis',
+    ],
+    pages: '14 páginas',
+    fileSize: '7,4 MB',
+    pdfUrl: './cartilhas/idosos-parece-verdade-mas-e.pdf',
+    downloadFilename: 'Cartilha-Idosos-Parece-Verdade-Mas-E.pdf',
+    coverUrl: './covers/idosos-parece-verdade.png',
+    coverAlt:
+      'Capa da cartilha Parece Verdade. Mas É?, com título em letras azuis, mão segurando uma lupa, óculos, xícara de chá, uma coruja e a palavra Psiu! em letras recortadas.',
+    audiobook: {
+      available: false,
+      audioUrl: './audiobooks/idosos-voce.m4a',
+      vttUrl: './audiobooks/idosos-voce.vtt',
       durationLabel: 'Em breve',
       unavailableReason: DEFAULT_AUDIO_UNAVAILABLE_REASON,
     },

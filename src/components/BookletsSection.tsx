@@ -13,7 +13,7 @@ interface BookletsSectionProps {
 }
 
 const FILTER_OPTIONS: { id: AudienceId | 'all'; label: string }[] = [
-  { id: 'all', label: 'Todas (4)' },
+  { id: 'all', label: 'Todas (5)' },
   { id: 'criancas', label: 'Crianças' },
   { id: 'jovens', label: 'Jovens' },
   { id: 'adultos', label: 'Adultos' },
@@ -60,7 +60,7 @@ export function BookletsSection({
     const results: ChapterSearchMatch[] = [];
 
     for (const booklet of BOOKLETS) {
-      if (activeFilter !== 'all' && booklet.id !== activeFilter) continue;
+      if (activeFilter !== 'all' && booklet.audience !== activeFilter) continue;
       const chapters = BOOKLET_CONTENT[booklet.id];
 
       for (const chapter of chapters) {
@@ -96,7 +96,7 @@ export function BookletsSection({
     const byAudience =
       activeFilter === 'all'
         ? BOOKLETS
-        : BOOKLETS.filter((item) => item.id === activeFilter);
+        : BOOKLETS.filter((item) => item.audience === activeFilter);
 
     if (!isSearching) return byAudience;
 
@@ -127,7 +127,7 @@ export function BookletsSection({
               id="cartilhas-heading"
               className="mt-1 font-display text-4xl uppercase tracking-wide text-ink-heading sm:text-5xl"
             >
-              As 4 Cartilhas Educativas
+              As 5 Cartilhas Educativas
             </h2>
             <p className="mt-2 text-base leading-relaxed text-ink-secondary">
               Cada material foi elaborado com linguagem acessível e recomendações práticas
@@ -163,7 +163,7 @@ export function BookletsSection({
           </div>
         </div>
 
-        {/* Busca instantânea por golpe ou tema dentro das 4 cartilhas */}
+        {/* Busca instantânea por golpe ou tema dentro das 5 cartilhas */}
         <div
           role="search"
           aria-label="Buscar golpes ou temas dentro das cartilhas"
@@ -172,7 +172,7 @@ export function BookletsSection({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <label htmlFor="busca-golpes" className="sr-only">
-                Pesquisar por golpe, situação ou tema nas 4 cartilhas
+                Pesquisar por golpe, situação ou tema nas 5 cartilhas
               </label>
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-secondary"
