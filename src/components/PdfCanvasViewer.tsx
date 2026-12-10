@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { ChevronLeft, ChevronRight, Contrast, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Contrast, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
 import { useAccessibility } from '../context/AccessibilityContext';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
@@ -12,18 +12,21 @@ interface PdfCanvasViewerProps {
 }
 
 /**
- * Renderizador client-side em <canvas> via pdfjs-dist.
- * Permite aplicar filtros SVG de daltonismo (via .cvd-scope) e adaptação
- * de Modo Escuro / Alto Contraste diretamente sobre as páginas visuais do PDF.
+ * Renderizador client-side em <canvas> via pdfjs-dist com auto-ajuste de largura
+ * (Fit-to-Width), navegação por teclado (←/→), salto direto de página, filtros SVG
+ * de daltonismo (.cvd-scope) e adaptação de Modo Escuro sobre as páginas do PDF.
  */
 export function PdfCanvasViewer({ pdfUrl, title }: PdfCanvasViewerProps) {
   const { resolvedTheme, contrastMode } = useAccessibility();
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pdfDocRef = useRef<pdfjsLib.PDFDocumentProxy | null>(null);
 
   const [numPages, setNumPages] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
-  const [scale, setScale] = useState(1.15);
+  const [pageInput, setPageInput] = useState('1');
+  const [zoomPercent, setZoomPercent] = useState(100);
+  const [targetWidth, setTargetWidth] = useState(680);
   const [loadingDoc, setLoadingDoc] = useState(true);
   const [renderingPage, setRenderingPage] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -31,12 +34,37 @@ export function PdfCanvasViewer({ pdfUrl, title }: PdfCanvasViewerProps) {
     () => contrastMode === 'high-dark' || resolvedTheme === 'dark'
   );
 
+  // Sincroniza o input numérico quando pageNumber muda
+  useEffect(() => {
+    setPageInput(String(pageNumber));
+  }, [pageNumber]);
+
+  // Observa a largura útil do container para calcular Fit-to-Width consistente entre PDFs
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      const available = el.clientWidth - 32;
+      if (available > 0) {
+        setTargetWidth(Math.min(Math.max(available, 280), 780));
+      }
+    };
+
+    updateWidth();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   // Carrega o documento PDF quando a URL muda
   useEffect(() => {
     let cancelled = false;
     setLoadingDoc(true);
     setErrorMsg(null);
     setPageNumber(1);
+    setZoomPercent(100);
 
     const loadingTask = pdfjsLib.getDocument({
       url: pdfUrl,
@@ -73,7 +101,7 @@ export function PdfCanvasViewer({ pdfUrl, title }: PdfCanvasViewerProps) {
     };
   }, [pdfUrl]);
 
-  // Renderiza a página atual no <canvas>
+  // Renderiza a página atual no <canvas> usando Fit-to-Width × zoomPercent
   useEffect(() => {
     const doc = pdfDocRef.current;
     const canvas = canvasRef.current;
@@ -88,7 +116,11 @@ export function PdfCanvasViewer({ pdfUrl, title }: PdfCanvasViewerProps) {
       .then((page) => {
         if (cancelled) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const viewport = page.getViewport({ scale });
+        const baseViewport = page.getViewport({ scale: 1 });
+        const fitScale = targetWidth / baseViewport.width;
+        const effectiveScale = fitScale * (zoomPercent / 100);
+        const viewport = page.getViewport({ scale: effectiveScale });
+
         canvas.width = Math.floor(viewport.width * dpr);
         canvas.height = Math.floor(viewport.height * dpr);
         canvas.style.width = `${Math.floor(viewport.width)}px`;
@@ -115,13 +147,41 @@ export function PdfCanvasViewer({ pdfUrl, title }: PdfCanvasViewerProps) {
       cancelled = true;
       renderTask?.cancel();
     };
-  }, [pageNumber, scale, loadingDoc]);
+  }, [pageNumber, zoomPercent, targetWidth, loadingDoc]);
+
+  const commitPageInput = () => {
+    if (numPages === 0) return;
+    const parsed = Number.parseInt(pageInput, 10);
+    if (Number.isNaN(parsed)) {
+      setPageInput(String(pageNumber));
+      return;
+    }
+    const clamped = Math.min(Math.max(1, parsed), numPages);
+    setPageNumber(clamped);
+    setPageInput(String(clamped));
+  };
+
+  const handleViewerKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const targetTag = (event.target as HTMLElement | null)?.tagName;
+    if (targetTag === 'INPUT' || targetTag === 'TEXTAREA') return;
+
+    if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+      event.preventDefault();
+      setPageNumber((p) => Math.max(1, p - 1));
+    } else if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+      event.preventDefault();
+      setPageNumber((p) => Math.min(numPages || 1, p + 1));
+    }
+  };
 
   return (
-    <div className="flex flex-col">
+    <div
+      className="flex flex-col"
+      onKeyDown={handleViewerKeyDown}
+    >
       {/* Barra de controles do visualizador PDF */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-token bg-subtle px-4 py-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
@@ -133,13 +193,35 @@ export function PdfCanvasViewer({ pdfUrl, title }: PdfCanvasViewerProps) {
             <span className="hidden sm:inline">Anterior</span>
           </button>
 
-          <span
-            role="status"
-            aria-live="polite"
-            className="px-2 text-sm font-bold text-ink-primary"
-          >
-            {loadingDoc ? 'Carregando…' : `Página ${pageNumber} de ${numPages}`}
-          </span>
+          <div className="flex items-center gap-1.5 text-sm font-bold text-ink-primary">
+            <label htmlFor="pdf-page-input" className="sr-only">
+              Número da página atual
+            </label>
+            <span className="hidden text-xs font-semibold text-ink-secondary sm:inline">
+              Página
+            </span>
+            <input
+              id="pdf-page-input"
+              type="number"
+              min={1}
+              max={numPages || 1}
+              value={pageInput}
+              disabled={loadingDoc}
+              onChange={(e) => setPageInput(e.target.value)}
+              onBlur={commitPageInput}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  commitPageInput();
+                }
+              }}
+              aria-label={`Ir para a página (1 a ${numPages || 1})`}
+              className="min-h-[44px] w-14 rounded-lg border border-border-token bg-surface px-2 text-center text-sm font-bold text-ink-primary"
+            />
+            <span role="status" aria-live="polite" className="text-sm font-bold text-ink-primary">
+              {loadingDoc ? 'Carregando…' : `de ${numPages}`}
+            </span>
+          </div>
 
           <button
             type="button"
@@ -156,20 +238,27 @@ export function PdfCanvasViewer({ pdfUrl, title }: PdfCanvasViewerProps) {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setScale((s) => Math.max(0.75, Number((s - 0.15).toFixed(2))))}
+            onClick={() => setZoomPercent((z) => Math.max(60, z - 20))}
             aria-label="Diminuir zoom da página do PDF"
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border-token bg-surface text-ink-primary hover:bg-page"
           >
             <ZoomOut className="h-4 w-4" aria-hidden="true" focusable="false" />
           </button>
 
-          <span className="min-w-[3.5rem] text-center text-xs font-bold text-ink-secondary">
-            {Math.round(scale * 100)}%
-          </span>
+          <button
+            type="button"
+            onClick={() => setZoomPercent(100)}
+            aria-label="Ajustar página à largura da tela (100%)"
+            title="Ajustar à largura"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-border-token bg-surface px-2.5 text-xs font-bold text-ink-primary hover:bg-page"
+          >
+            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" focusable="false" />
+            <span>{zoomPercent}%</span>
+          </button>
 
           <button
             type="button"
-            onClick={() => setScale((s) => Math.min(2, Number((s + 0.15).toFixed(2))))}
+            onClick={() => setZoomPercent((z) => Math.min(220, z + 20))}
             aria-label="Aumentar zoom da página do PDF"
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border-token bg-surface text-ink-primary hover:bg-page"
           >
@@ -194,13 +283,18 @@ export function PdfCanvasViewer({ pdfUrl, title }: PdfCanvasViewerProps) {
       </div>
 
       {/* Área da Página (herda .cvd-scope para filtros de daltonismo dentro do PDF) */}
-      <div className="cvd-scope flex min-h-[55vh] items-start justify-center overflow-auto bg-page p-4 sm:p-6">
+      <div
+        ref={containerRef}
+        tabIndex={0}
+        aria-label={`Área da página do PDF ${title}. Use as setas esquerda e direita ou PageUp e PageDown para navegar entre páginas.`}
+        className="cvd-scope flex min-h-[55vh] items-start justify-center overflow-auto bg-page p-4 sm:p-6"
+      >
         {errorMsg ? (
           <div className="max-w-lg rounded-xl border border-border-token bg-surface p-6 text-center text-sm text-ink-primary">
             {errorMsg}
           </div>
         ) : (
-          <div className="relative">
+          <div className="relative flex flex-col items-center">
             {(loadingDoc || renderingPage) && (
               <div
                 role="status"
@@ -213,7 +307,7 @@ export function PdfCanvasViewer({ pdfUrl, title }: PdfCanvasViewerProps) {
             <canvas
               ref={canvasRef}
               aria-label={`Página ${pageNumber} de ${numPages} da cartilha ${title}`}
-              className="max-w-full rounded-lg border border-border-token shadow-lg"
+              className="rounded-lg border border-border-token shadow-lg"
               style={{
                 filter: adaptDarkCanvas ? 'invert(0.92) hue-rotate(180deg)' : undefined,
               }}

@@ -1,5 +1,15 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Hand, PhoneOff, PhoneCall, ShieldCheck } from 'lucide-react';
+import {
+  ExternalLink,
+  Hand,
+  Landmark,
+  Phone,
+  PhoneCall,
+  PhoneOff,
+  Scale,
+  ShieldAlert,
+  ShieldCheck,
+} from 'lucide-react';
 import { getFadeUpVariants, getStaggerContainerVariants, VIEWPORT_ONCE } from '../lib/motion';
 
 const PAUSE_STEPS = [
@@ -91,27 +101,137 @@ export function DefenseGuideSection() {
           })}
         </motion.ol>
 
+        {/* Canais Oficiais de Resposta e Denúncia */}
         <div className="themed-callout mt-10 rounded-2xl p-6 sm:p-8">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-start gap-4">
-              <span
-                aria-hidden="true"
-                className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-header text-cloud"
-              >
-                <ShieldCheck className="h-6 w-6" aria-hidden="true" focusable="false" />
-              </span>
+          <div className="flex items-start gap-4">
+            <span
+              aria-hidden="true"
+              className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-header text-cloud"
+            >
+              <ShieldCheck className="h-6 w-6" aria-hidden="true" focusable="false" />
+            </span>
+            <div>
+              <h3 className="font-display text-2xl uppercase tracking-wide text-ink-heading sm:text-3xl">
+                Caiu em um golpe? Não sinta vergonha — aja rápido pelos canais oficiais
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-ink-primary sm:text-[0.95rem]">
+                A culpa é sempre do criminoso. Guarde prints, comprovantes e números sem apagar
+                as conversas e utilize os canais oficiais abaixo:
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {/* 1. Banco & MED */}
+            <div className="flex flex-col justify-between rounded-xl border border-border-token bg-surface p-4">
               <div>
-                <h3 className="font-display text-2xl uppercase tracking-wide text-ink-heading sm:text-3xl">
-                  Caiu em um golpe? Não sinta vergonha — aja rápido
-                </h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink-primary sm:text-[0.95rem]">
-                  Avise seu banco imediatamente para acionar o{' '}
-                  <strong>MED (Mecanismo Especial de Devolução do Pix)</strong>, registre um{' '}
-                  <strong>Boletim de Ocorrência</strong> na Delegacia Virtual da Polícia Civil
-                  e, em casos envolvendo pessoas idosas ou crianças, conte também com o{' '}
-                  <strong>Disque 100</strong>.
+                <div className="flex items-center gap-2 text-ink-accent">
+                  <Landmark className="h-5 w-5 shrink-0" aria-hidden="true" focusable="false" />
+                  <h4 className="font-display text-xl uppercase tracking-wide text-ink-heading">
+                    Banco &amp; MED (Pix)
+                  </h4>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+                  Ligue imediatamente para o número no verso do cartão e solicite a abertura do{' '}
+                  <strong className="text-ink-primary">
+                    MED (Mecanismo Especial de Devolução)
+                  </strong>
+                  .
                 </p>
               </div>
+              <a
+                href="https://www.bcb.gov.br/meubc/faqs/p/o-que-e-e-como-funciona-o-mecanismo-especial-de-devolucao-med"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Saiba como funciona o MED no site oficial do Banco Central (abre em nova guia)"
+                className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 text-xs font-bold text-ink-accent underline underline-offset-4 hover:opacity-80"
+              >
+                Guia oficial do MED (BCB)
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" focusable="false" />
+              </a>
+            </div>
+
+            {/* 2. Delegacia Virtual MT */}
+            <div className="flex flex-col justify-between rounded-xl border border-border-token bg-surface p-4">
+              <div>
+                <div className="flex items-center gap-2 text-ink-accent">
+                  <ShieldAlert className="h-5 w-5 shrink-0" aria-hidden="true" focusable="false" />
+                  <h4 className="font-display text-xl uppercase tracking-wide text-ink-heading">
+                    Delegacia Virtual (MT)
+                  </h4>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+                  Registre o Boletim de Ocorrência pela internet levando prints, links e
+                  comprovantes do golpe.
+                </p>
+              </div>
+              <a
+                href="https://portal.sesp.mt.gov.br/delegacia-web/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Acessar a Delegacia Web da Polícia Civil de Mato Grosso (abre em nova guia)"
+                className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 text-xs font-bold text-ink-accent underline underline-offset-4 hover:opacity-80"
+              >
+                Registrar B.O. online
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" focusable="false" />
+              </a>
+            </div>
+
+            {/* 3. Procon MT */}
+            <div className="flex flex-col justify-between rounded-xl border border-border-token bg-surface p-4">
+              <div>
+                <div className="flex items-center gap-2 text-ink-accent">
+                  <Scale className="h-5 w-5 shrink-0" aria-hidden="true" focusable="false" />
+                  <h4 className="font-display text-xl uppercase tracking-wide text-ink-heading">
+                    Procon MT
+                  </h4>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+                  Orientação e defesa do consumidor em compras online fraudulentas e cobranças
+                  indevidas.
+                </p>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <a
+                  href="tel:151"
+                  aria-label="Ligar para o Procon no número 151"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-border-token bg-subtle px-3 py-1.5 text-xs font-bold text-ink-primary hover:bg-page"
+                >
+                  <Phone className="h-3.5 w-3.5 text-ink-accent" aria-hidden="true" focusable="false" />
+                  Disque 151
+                </a>
+                <a
+                  href="tel:+556536132100"
+                  aria-label="Ligar para o Procon Mato Grosso pelo telefone (65) 3613-2100"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-border-token bg-subtle px-3 py-1.5 text-xs font-bold text-ink-primary hover:bg-page"
+                >
+                  (65) 3613-2100
+                </a>
+              </div>
+            </div>
+
+            {/* 4. Disque 100 */}
+            <div className="flex flex-col justify-between rounded-xl border border-border-token bg-surface p-4">
+              <div>
+                <div className="flex items-center gap-2 text-ink-accent">
+                  <PhoneCall className="h-5 w-5 shrink-0" aria-hidden="true" focusable="false" />
+                  <h4 className="font-display text-xl uppercase tracking-wide text-ink-heading">
+                    Disque 100
+                  </h4>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+                  Canal gratuito 24h de Direitos Humanos para proteção de pessoas idosas,
+                  crianças e adolescentes.
+                </p>
+              </div>
+              <a
+                href="tel:100"
+                aria-label="Ligar gratuitamente para o Disque 100 de Direitos Humanos"
+                className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-lg bg-cta-bg px-3.5 py-1.5 text-xs font-bold text-cta-text hover:bg-cta-hover"
+              >
+                <Phone className="h-3.5 w-3.5" aria-hidden="true" focusable="false" />
+                Ligar para 100
+              </a>
             </div>
           </div>
         </div>

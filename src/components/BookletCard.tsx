@@ -1,17 +1,43 @@
+import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { BookOpen, CheckCircle2, Download, FileText, Headphones } from 'lucide-react';
+import { BookOpen, Check, CheckCircle2, Download, FileText, Headphones, Share2 } from 'lucide-react';
 import type { Booklet } from '../data/booklets';
 import { getCardHoverProps, getFadeUpVariants } from '../lib/motion';
 
 interface BookletCardProps {
   booklet: Booklet;
   index: number;
-  onPreview: (booklet: Booklet, triggerEl: HTMLButtonElement | null) => void;
+  onPreview: (booklet: Booklet, triggerEl: HTMLElement | null, chapterId?: string) => void;
 }
 
 export function BookletCard({ booklet, index, onPreview }: BookletCardProps) {
   const shouldReduceMotion = useReducedMotion();
+  const [copied, setCopied] = useState(false);
   const audioAvailable = booklet.audiobook.available;
+
+  const handleShare = async () => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}#cartilha=${booklet.id}`;
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({
+          title: `Cartilha: ${booklet.title} — IC/UFMT`,
+          text: booklet.subtitle,
+          url: shareUrl,
+        });
+        return;
+      }
+    } catch {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Fallback silencioso
+    }
+  };
 
   return (
     <motion.article
@@ -43,7 +69,7 @@ export function BookletCard({ booklet, index, onPreview }: BookletCardProps) {
               {booklet.pages}
             </span>
             <span className="rounded-md bg-subtle px-2.5 py-1 text-ink-primary">
-              PDF · {booklet.fileSize}
+              PDF Leve · {booklet.fileSize}
             </span>
           </div>
         </div>
@@ -102,7 +128,7 @@ export function BookletCard({ booklet, index, onPreview }: BookletCardProps) {
             <a
               href={booklet.pdfUrl}
               download={booklet.downloadFilename}
-              aria-label={`Baixar PDF da cartilha ${booklet.title} para ${booklet.shortCategory} (${booklet.fileSize})`}
+              aria-label={`Baixar PDF leve da cartilha ${booklet.title} para ${booklet.shortCategory} (${booklet.fileSize})`}
               className="motion-safe-transform inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-cta-bg px-4 py-2.5 text-sm font-bold text-cta-text shadow-sm transition-all duration-200 hover:bg-cta-hover sm:flex-none sm:px-5"
             >
               <Download
@@ -122,6 +148,26 @@ export function BookletCard({ booklet, index, onPreview }: BookletCardProps) {
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" focusable="false" />
               Ler Cartilha
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleShare()}
+              aria-label={`Compartilhar link direto da cartilha ${booklet.title}`}
+              title="Compartilhar link desta cartilha"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-border-token bg-subtle px-3 py-2 text-xs font-bold text-ink-primary transition-colors hover:bg-page"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4 text-ink-accent" aria-hidden="true" focusable="false" />
+                  <span role="status">Copiado!</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="h-4 w-4" aria-hidden="true" focusable="false" />
+                  <span className="sr-only">Compartilhar</span>
+                </>
+              )}
             </button>
 
             <button

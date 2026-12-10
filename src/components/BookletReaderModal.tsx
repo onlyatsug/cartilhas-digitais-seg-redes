@@ -3,11 +3,14 @@ import { motion, useReducedMotion } from 'framer-motion';
 import {
   AlertTriangle,
   BookOpen,
+  Check,
   CheckCircle2,
   Download,
   ExternalLink,
   FileText,
   MessageSquareWarning,
+  Printer,
+  Share2,
   ShieldCheck,
   X,
 } from 'lucide-react';
@@ -21,6 +24,7 @@ const PdfCanvasViewer = lazy(() =>
 
 interface BookletReaderModalProps {
   booklet: Booklet | null;
+  initialChapterId?: string | null;
   onClose: () => void;
 }
 
@@ -29,22 +33,75 @@ type ReaderTab = 'accessible' | 'pdf';
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function BookletReaderModal({ booklet, onClose }: BookletReaderModalProps) {
+export function BookletReaderModal({
+  booklet,
+  initialChapterId,
+  onClose,
+}: BookletReaderModalProps) {
   const shouldReduceMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<ReaderTab>('accessible');
   const [activeChapterId, setActiveChapterId] = useState<string>('');
+  const [copiedShare, setCopiedShare] = useState(false);
+
   const dialogRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const tabAccessibleRef = useRef<HTMLButtonElement>(null);
   const tabPdfRef = useRef<HTMLButtonElement>(null);
 
+  // Inicializa aba e capítulo ao abrir ou trocar de cartilha
   useEffect(() => {
     if (!booklet) return;
     setActiveTab('accessible');
+    setCopiedShare(false);
     const chapters = BOOKLET_CONTENT[booklet.id];
-    setActiveChapterId(chapters[0]?.id ?? '');
-  }, [booklet]);
+    const targetId = initialChapterId || chapters[0]?.id || '';
+    setActiveChapterId(targetId);
 
+    if (initialChapterId) {
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById(`chapter-${initialChapterId}`);
+        el?.scrollIntoView({
+          behavior: shouldReduceMotion ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      });
+    } else if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, [booklet, initialChapterId, shouldReduceMotion]);
+
+  // ScrollSpy via IntersectionObserver dentro da área rolável do modal
+  useEffect(() => {
+    if (!booklet || activeTab !== 'accessible') return;
+    const root = scrollContainerRef.current;
+    if (!root || typeof IntersectionObserver === 'undefined') return;
+
+    const articles = Array.from(root.querySelectorAll<HTMLElement>('[data-chapter-id]'));
+    if (articles.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          const id = visible[0].target.getAttribute('data-chapter-id');
+          if (id) setActiveChapterId(id);
+        }
+      },
+      {
+        root,
+        rootMargin: '-10% 0px -65% 0px',
+        threshold: 0.05,
+      }
+    );
+
+    articles.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [booklet, activeTab]);
+
+  // Focus trap + Escape + bloqueio de scroll do fundo
   useEffect(() => {
     if (!booklet) return;
 
@@ -93,6 +150,42 @@ export function BookletReaderModal({ booklet, onClose }: BookletReaderModalProps
 
   const chapters = BOOKLET_CONTENT[booklet.id];
 
+  const handleJumpToChapter = (chapterId: string) => {
+    setActiveChapterId(chapterId);
+    const el = document.getElementById(`chapter-${chapterId}`);
+    el?.scrollIntoView({
+      behavior: shouldReduceMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
+
+  const handleShareBooklet = async () => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}#cartilha=${booklet.id}`;
+    const shareData = {
+      title: `Cartilha: ${booklet.title} — IC/UFMT`,
+      text: `${booklet.subtitle} — Guia gratuito de Segurança da Informação (UFMT).`,
+      url: shareUrl,
+    };
+
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share(shareData);
+        return;
+      }
+    } catch {
+      // Usuário cancelou compartilhamento nativo; ignora
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedShare(true);
+      window.setTimeout(() => setCopiedShare(false), 2500);
+    } catch {
+      // Fallback silencioso
+    }
+  };
+
   const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault();
@@ -108,7 +201,7 @@ export function BookletReaderModal({ booklet, onClose }: BookletReaderModalProps
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 backdrop-blur-sm sm:p-5"
+      className="print-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 backdrop-blur-sm sm:p-5"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -122,10 +215,10 @@ export function BookletReaderModal({ booklet, onClose }: BookletReaderModalProps
         initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 12 }}
         animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: shouldReduceMotion ? 0.15 : 0.22 }}
-        className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-border-token bg-surface text-ink-primary shadow-2xl"
+        className="print-modal-shell flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-border-token bg-surface text-ink-primary shadow-2xl"
       >
         {/* Cabeçalho do Leitor */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 bg-navy px-5 py-4 text-cloud sm:px-6">
+        <div className="print-header-clean flex flex-wrap items-center justify-between gap-4 border-b border-white/15 bg-navy px-5 py-4 text-cloud sm:px-6">
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-gold">
               {booklet.audienceLabel} · {booklet.pages}
@@ -143,26 +236,45 @@ export function BookletReaderModal({ booklet, onClose }: BookletReaderModalProps
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="no-print flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleShareBooklet()}
+              aria-label={`Compartilhar link direto da cartilha ${booklet.title}`}
+              className="focus-dark inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/40 bg-white/10 px-3.5 py-2 text-xs font-bold text-cloud transition-colors hover:bg-white/20 sm:text-sm"
+            >
+              {copiedShare ? (
+                <>
+                  <Check className="h-4 w-4" aria-hidden="true" focusable="false" />
+                  <span>Link copiado!</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="h-4 w-4" aria-hidden="true" focusable="false" />
+                  <span className="hidden sm:inline">Compartilhar</span>
+                </>
+              )}
+            </button>
+
             <a
               href={booklet.pdfUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Abrir PDF original de ${booklet.title} em nova guia`}
+              aria-label={`Abrir PDF de ${booklet.title} em nova guia`}
               className="focus-dark inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/40 bg-white/10 px-3.5 py-2 text-xs font-bold text-cloud transition-colors hover:bg-white/20 sm:text-sm"
             >
               <ExternalLink className="h-4 w-4" aria-hidden="true" focusable="false" />
-              Nova Guia
+              <span className="hidden sm:inline">Nova Guia</span>
             </a>
 
             <a
               href={booklet.pdfUrl}
               download={booklet.downloadFilename}
-              aria-label={`Baixar PDF da cartilha ${booklet.title} (${booklet.fileSize})`}
+              aria-label={`Baixar PDF leve da cartilha ${booklet.title} (${booklet.fileSize})`}
               className="focus-dark inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-leaf px-3.5 py-2 text-xs font-bold text-cloud transition-colors hover:bg-leaf-hover sm:text-sm"
             >
               <Download className="h-4 w-4" aria-hidden="true" focusable="false" />
-              Baixar PDF
+              <span>PDF ({booklet.fileSize})</span>
             </a>
 
             <button
@@ -179,54 +291,71 @@ export function BookletReaderModal({ booklet, onClose }: BookletReaderModalProps
         </div>
 
         {/* Abas WAI-ARIA: Texto Acessível vs PDF Visual */}
-        <div
-          role="tablist"
-          aria-label="Modo de visualização da cartilha"
-          className="flex flex-wrap gap-2 border-b border-border-token bg-subtle px-5 py-2.5 sm:px-6"
-        >
-          <button
-            ref={tabAccessibleRef}
-            id="tab-accessible"
-            role="tab"
-            type="button"
-            aria-selected={activeTab === 'accessible'}
-            aria-controls="panel-accessible"
-            tabIndex={activeTab === 'accessible' ? 0 : -1}
-            onClick={() => setActiveTab('accessible')}
-            onKeyDown={handleTabKeyDown}
-            className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
-              activeTab === 'accessible'
-                ? 'bg-cta-bg text-cta-text shadow-sm'
-                : 'border border-border-token bg-surface text-ink-primary hover:bg-page'
-            }`}
+        <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-border-token bg-subtle px-5 py-2.5 sm:px-6">
+          <div
+            role="tablist"
+            aria-label="Modo de visualização da cartilha"
+            className="flex flex-wrap gap-2"
           >
-            <BookOpen className="h-4 w-4" aria-hidden="true" focusable="false" />
-            Texto Acessível &amp; Áudio
-          </button>
+            <button
+              ref={tabAccessibleRef}
+              id="tab-accessible"
+              role="tab"
+              type="button"
+              aria-selected={activeTab === 'accessible'}
+              aria-controls="panel-accessible"
+              tabIndex={activeTab === 'accessible' ? 0 : -1}
+              onClick={() => setActiveTab('accessible')}
+              onKeyDown={handleTabKeyDown}
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
+                activeTab === 'accessible'
+                  ? 'bg-cta-bg text-cta-text shadow-sm'
+                  : 'border border-border-token bg-surface text-ink-primary hover:bg-page'
+              }`}
+            >
+              <BookOpen className="h-4 w-4" aria-hidden="true" focusable="false" />
+              Texto Acessível &amp; Áudio
+            </button>
 
-          <button
-            ref={tabPdfRef}
-            id="tab-pdf"
-            role="tab"
-            type="button"
-            aria-selected={activeTab === 'pdf'}
-            aria-controls="panel-pdf"
-            tabIndex={activeTab === 'pdf' ? 0 : -1}
-            onClick={() => setActiveTab('pdf')}
-            onKeyDown={handleTabKeyDown}
-            className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
-              activeTab === 'pdf'
-                ? 'bg-cta-bg text-cta-text shadow-sm'
-                : 'border border-border-token bg-surface text-ink-primary hover:bg-page'
-            }`}
-          >
-            <FileText className="h-4 w-4" aria-hidden="true" focusable="false" />
-            Cartilha Visual (PDF)
-          </button>
+            <button
+              ref={tabPdfRef}
+              id="tab-pdf"
+              role="tab"
+              type="button"
+              aria-selected={activeTab === 'pdf'}
+              aria-controls="panel-pdf"
+              tabIndex={activeTab === 'pdf' ? 0 : -1}
+              onClick={() => setActiveTab('pdf')}
+              onKeyDown={handleTabKeyDown}
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
+                activeTab === 'pdf'
+                  ? 'bg-cta-bg text-cta-text shadow-sm'
+                  : 'border border-border-token bg-surface text-ink-primary hover:bg-page'
+              }`}
+            >
+              <FileText className="h-4 w-4" aria-hidden="true" focusable="false" />
+              Cartilha Visual (PDF)
+            </button>
+          </div>
+
+          {activeTab === 'accessible' && (
+            <button
+              type="button"
+              onClick={() => window.print()}
+              aria-label={`Imprimir versão simplificada em texto da cartilha ${booklet.title}`}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-border-token bg-surface px-3.5 py-2 text-xs font-bold text-ink-primary transition-colors hover:bg-page"
+            >
+              <Printer className="h-4 w-4" aria-hidden="true" focusable="false" />
+              <span>Imprimir Texto</span>
+            </button>
+          )}
         </div>
 
         {/* Conteúdo das Abas */}
-        <div className="flex-1 overflow-y-auto bg-page">
+        <div
+          ref={scrollContainerRef}
+          className="print-modal-scroll flex-1 overflow-y-auto bg-page"
+        >
           {activeTab === 'accessible' ? (
             <div
               id="panel-accessible"
@@ -235,13 +364,15 @@ export function BookletReaderModal({ booklet, onClose }: BookletReaderModalProps
               className="cvd-scope mx-auto max-w-5xl space-y-6 p-4 sm:p-6"
             >
               {/* Player de Audiobook (inativado visualmente até inclusão dos áudios) */}
-              <AudiobookPlayer booklet={booklet} />
+              <div className="no-print">
+                <AudiobookPlayer booklet={booklet} />
+              </div>
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                {/* Índice lateral de capítulos */}
+                {/* Índice lateral de capítulos com ScrollSpy (sem alterar hash da URL) */}
                 <nav
                   aria-label="Índice de capítulos da cartilha"
-                  className="lg:col-span-4"
+                  className="no-print lg:col-span-4"
                 >
                   <div className="themed-card sticky top-4 rounded-xl p-4">
                     <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-accent">
@@ -252,17 +383,18 @@ export function BookletReaderModal({ booklet, onClose }: BookletReaderModalProps
                         const isActive = activeChapterId === chapter.id;
                         return (
                           <li key={chapter.id}>
-                            <a
-                              href={`#chapter-${chapter.id}`}
-                              onClick={() => setActiveChapterId(chapter.id)}
-                              className={`block rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                            <button
+                              type="button"
+                              onClick={() => handleJumpToChapter(chapter.id)}
+                              aria-current={isActive ? 'location' : undefined}
+                              className={`block min-h-[40px] w-full rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors ${
                                 isActive
                                   ? 'bg-cta-bg text-cta-text'
                                   : 'text-ink-primary hover:bg-subtle'
                               }`}
                             >
                               {chapter.title}
-                            </a>
+                            </button>
                           </li>
                         );
                       })}
@@ -276,8 +408,9 @@ export function BookletReaderModal({ booklet, onClose }: BookletReaderModalProps
                     <article
                       key={chapter.id}
                       id={`chapter-${chapter.id}`}
+                      data-chapter-id={chapter.id}
                       aria-labelledby={`heading-${chapter.id}`}
-                      className="themed-card rounded-2xl p-5 sm:p-7"
+                      className="themed-card scroll-mt-4 rounded-2xl p-5 sm:p-7"
                     >
                       <h3
                         id={`heading-${chapter.id}`}
@@ -402,13 +535,24 @@ export function BookletReaderModal({ booklet, onClose }: BookletReaderModalProps
           )}
         </div>
 
-        {/* Rodapé de ajuda rápida */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-token bg-surface px-5 py-3 text-xs text-ink-secondary sm:px-6">
-          <span>
-            Todos os filtros de daltonismo, modo escuro e contraste aplicam-se automaticamente
-            nesta leitura.
+        {/* Rodapé com opção de PDF em Alta Resolução para impressão */}
+        <div className="no-print flex flex-wrap items-center justify-between gap-2 border-t border-border-token bg-surface px-5 py-3 text-xs text-ink-secondary sm:px-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <span>
+              Filtros de daltonismo, modo escuro e contraste aplicam-se automaticamente nesta
+              leitura.
+            </span>
+            <a
+              href={booklet.printPdfUrl}
+              download={`Impressao-${booklet.downloadFilename}`}
+              className="font-bold text-ink-accent underline underline-offset-2 hover:opacity-80"
+            >
+              Baixar PDF Alta Resolução para Impressão ({booklet.printFileSize})
+            </a>
+          </div>
+          <span className="font-bold text-ink-heading">
+            Atalhos: Setas (abas/páginas) · Esc (fechar)
           </span>
-          <span className="font-bold text-ink-heading">Atalhos: Setas (abas) · Esc (fechar)</span>
         </div>
       </motion.div>
     </div>

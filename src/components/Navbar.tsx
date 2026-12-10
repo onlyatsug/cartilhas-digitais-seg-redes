@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   Menu,
   Moon,
-  ShieldCheck,
   SlidersHorizontal,
   Sun,
   X,
@@ -13,19 +12,23 @@ export type AppView = 'home' | 'acessibilidade';
 
 interface NavbarProps {
   currentView: AppView;
+  activeSection: string;
   onNavigateHomeSection: (sectionId: string) => void;
   onNavigateAccessibility: () => void;
   onOpenAccessibilityDrawer: (triggerEl: HTMLButtonElement | null) => void;
 }
 
 const HOME_LINKS = [
+  { id: 'topo', label: 'Início' },
   { id: 'cartilhas', label: 'Cartilhas' },
   { id: 'regra-da-pausa', label: 'Regra da Pausa' },
-  { id: 'sobre', label: 'Sobre o Projeto' },
+  { id: 'quiz', label: 'Quiz Rápido' },
+  { id: 'sobre', label: 'Sobre' },
 ];
 
 export function Navbar({
   currentView,
+  activeSection,
   onNavigateHomeSection,
   onNavigateAccessibility,
   onOpenAccessibilityDrawer,
@@ -44,54 +47,36 @@ export function Navbar({
 
   return (
     <header className="themed-header sticky top-0 z-40 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        {/* Marca institucional */}
-        <a
-          href="#topo"
-          onClick={(e) => {
-            e.preventDefault();
-            onNavigateHomeSection('topo');
-          }}
-          aria-label="Segurança de Redes IC UFMT — Ir para a página inicial"
-          className="cvd-scope group flex items-center gap-3 rounded-lg py-1"
-        >
-          <span
-            aria-hidden="true"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-navy-header text-gold shadow-sm"
-          >
-            <ShieldCheck className="h-6 w-6" aria-hidden="true" focusable="false" />
-          </span>
-          <span className="flex flex-col leading-none">
-            <span className="font-display text-2xl tracking-wider text-ink-heading sm:text-[1.7rem]">
-              SEGURANÇA DE REDES
-            </span>
-            <span className="text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-ink-secondary">
-              IC · UFMT · 2026/2
-            </span>
-          </span>
-        </a>
-
+      <div className="mx-auto flex max-w-7xl items-center justify-end gap-4 px-4 py-3 sm:px-6 lg:justify-center lg:px-8">
         {/* Navegação principal desktop */}
         <nav
           id="menu-principal"
           aria-label="Navegação principal"
-          className="hidden items-center gap-4 lg:flex"
+          className="hidden items-center gap-3 lg:flex"
         >
-          <ul className="flex items-center gap-4">
-            {HOME_LINKS.map((link) => (
-              <li key={link.id}>
-                <a
-                  href={`#${link.id}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigateHomeSection(link.id);
-                  }}
-                  className="rounded px-2 py-2 text-[0.95rem] font-semibold text-ink-accent transition-colors hover:underline"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
+          <ul className="flex items-center gap-1.5">
+            {HOME_LINKS.map((link) => {
+              const isCurrent = currentView === 'home' && activeSection === link.id;
+              return (
+                <li key={link.id}>
+                  <a
+                    href={`#${link.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigateHomeSection(link.id);
+                    }}
+                    aria-current={isCurrent ? 'true' : undefined}
+                    className={`rounded-lg px-2.5 py-2 text-[0.92rem] font-semibold transition-colors ${
+                      isCurrent
+                        ? 'bg-subtle text-ink-heading underline underline-offset-4'
+                        : 'text-ink-accent hover:bg-subtle/60 hover:underline'
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              );
+            })}
             <li>
               <a
                 href="#acessibilidade"
@@ -100,10 +85,10 @@ export function Navbar({
                   onNavigateAccessibility();
                 }}
                 aria-current={currentView === 'acessibilidade' ? 'page' : undefined}
-                className={`rounded px-2.5 py-2 text-[0.95rem] font-semibold transition-colors ${
+                className={`rounded-lg px-2.5 py-2 text-[0.92rem] font-semibold transition-colors ${
                   currentView === 'acessibilidade'
                     ? 'bg-subtle text-ink-heading underline underline-offset-4'
-                    : 'text-ink-accent hover:underline'
+                    : 'text-ink-accent hover:bg-subtle/60 hover:underline'
                 }`}
               >
                 Acessibilidade
@@ -112,7 +97,7 @@ export function Navbar({
           </ul>
 
           {/* Controles rápidos de Acessibilidade (WCAG 2.2: alvos >= 44×44px) */}
-          <div className="flex items-center gap-2 border-l border-border-token pl-4">
+          <div className="flex items-center gap-2 border-l border-border-token pl-3">
             <button
               type="button"
               onClick={toggleQuickTheme}

@@ -21,6 +21,8 @@ export interface Booklet {
   pages: string;
   fileSize: string;
   pdfUrl: string;
+  printPdfUrl: string;
+  printFileSize: string;
   downloadFilename: string;
   coverUrl: string;
   coverAlt: string;
@@ -54,8 +56,10 @@ export const BOOKLETS: Booklet[] = [
       'Hábitos digitais saudáveis em família',
     ],
     pages: '19 páginas',
-    fileSize: '20,4 MB',
+    fileSize: '2,5 MB',
     pdfUrl: './cartilhas/criancas-pequenas-telas-grandes-cuidados.pdf',
+    printPdfUrl: './cartilhas/criancas-impressao.pdf',
+    printFileSize: '20,4 MB',
     downloadFilename: 'Cartilha-Criancas-Pequenas-Telas-Grandes-Cuidados.pdf',
     coverUrl: './covers/criancas.png',
     coverAlt:
@@ -91,8 +95,10 @@ export const BOOKLETS: Booklet[] = [
       'Empregos falsos, desinformação e catfishing',
     ],
     pages: '14 páginas',
-    fileSize: '79,8 MB',
+    fileSize: '20,0 MB',
     pdfUrl: './cartilhas/jovens-o-golpe-ta-ai.pdf',
+    printPdfUrl: './cartilhas/jovens-impressao.pdf',
+    printFileSize: '79,8 MB',
     downloadFilename: 'Cartilha-Jovens-O-Golpe-Ta-Ai.pdf',
     coverUrl: './covers/jovens.png',
     coverAlt:
@@ -128,8 +134,10 @@ export const BOOKLETS: Booklet[] = [
       'Falsa venda aprovada, SMS falso e falsos investimentos',
     ],
     pages: '12 páginas',
-    fileSize: '59,0 MB',
+    fileSize: '12,0 MB',
     pdfUrl: './cartilhas/adultos-alem-da-tela.pdf',
+    printPdfUrl: './cartilhas/adultos-impressao.pdf',
+    printFileSize: '59,0 MB',
     downloadFilename: 'Cartilha-Adultos-Alem-da-Tela.pdf',
     coverUrl: './covers/adultos.png',
     coverAlt:
@@ -165,8 +173,10 @@ export const BOOKLETS: Booklet[] = [
       'Falsos parentes, falsos bancos e o que fazer se cair em um golpe',
     ],
     pages: '11 páginas',
-    fileSize: '43,8 MB',
+    fileSize: '8,0 MB',
     pdfUrl: './cartilhas/idosos-golpe-nao-tem-idade.pdf',
+    printPdfUrl: './cartilhas/idosos-impressao.pdf',
+    printFileSize: '43,8 MB',
     downloadFilename: 'Cartilha-Idosos-Golpe-Nao-Tem-Idade.pdf',
     coverUrl: './covers/idosos.png',
     coverAlt:
