@@ -150,7 +150,7 @@ export function QuickQuizSection({ onOpenBookletChapter }: QuickQuizSectionProps
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-ink-accent">
-              Prática Interativa Baseada nas 4 Cartilhas
+              Prática Interativa Baseada nas 5 Cartilhas
             </p>
             <h2
               id="quiz-heading"

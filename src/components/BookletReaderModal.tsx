@@ -542,13 +542,15 @@ export function BookletReaderModal({
               Filtros de daltonismo, modo escuro e contraste aplicam-se automaticamente nesta
               leitura.
             </span>
-            <a
-              href={booklet.printPdfUrl}
-              download={`Impressao-${booklet.downloadFilename}`}
-              className="font-bold text-ink-accent underline underline-offset-2 hover:opacity-80"
-            >
-              Baixar PDF Alta Resolução para Impressão ({booklet.printFileSize})
-            </a>
+            {booklet.printPdfUrl && (
+              <a
+                href={booklet.printPdfUrl}
+                download={`Impressao-${booklet.downloadFilename}`}
+                className="font-bold text-ink-accent underline underline-offset-2 hover:opacity-80"
+              >
+                Baixar PDF Alta Resolução para Impressão ({booklet.printFileSize})
+              </a>
+            )}
           </div>
           <span className="font-bold text-ink-heading">
             Atalhos: Setas (abas/páginas) · Esc (fechar)

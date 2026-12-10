@@ -1,4 +1,4 @@
-import type { AudienceId } from './booklets';
+import type { BookletId } from './booklets';
 
 export interface ChapterBlock {
   type: 'paragraph' | 'alert' | 'protect' | 'checklist' | 'simulation' | 'note';
@@ -17,7 +17,7 @@ export interface BookletChapter {
   blocks: ChapterBlock[];
 }
 
-export const BOOKLET_CONTENT: Record<AudienceId, BookletChapter[]> = {
+export const BOOKLET_CONTENT: Record<BookletId, BookletChapter[]> = {
   criancas: [
     {
       id: 'infancia-telas',
@@ -483,6 +483,334 @@ export const BOOKLET_CONTENT: Record<AudienceId, BookletChapter[]> = {
             'Canais extras de apoio: CISC, Sem Fraude do Gov.BR e Procon MT — (65) 3613-2100 / 151.',
           ],
           source: 'Banco Central, Correio Braziliense.',
+        },
+      ],
+    },
+  ],
+  'idosos-voce': [
+    {
+      id: 'voce-guia-rapido',
+      title: 'Guia Rápido: o Perigo Nem Sempre Parece Perigoso',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'Golpistas usam mensagens, ligações e sites que parecem verdadeiros. Fique atento a frases como: "Resolva isso agora!", "Eu já tenho seus dados." e "Só preciso que você faça uma coisa."',
+        },
+        {
+          type: 'checklist',
+          heading: 'Se algo parecer estranho, sempre:',
+          items: [
+            '1. Pause — respire e não se apresse.',
+            '2. Verifique — confirme a informação.',
+            '3. Peça ajuda — fale com alguém de confiança.',
+          ],
+        },
+        {
+          type: 'note',
+          heading: 'Para lembrar',
+          text: 'Desconfiança também é proteção.',
+        },
+      ],
+    },
+    {
+      id: 'voce-consignado',
+      title: '1. O Desconto que Apareceu sem Explicação (Empréstimo Consignado)',
+      blocks: [
+        {
+          type: 'paragraph',
+          heading: 'Como funciona',
+          text: 'Dona Rosa consultou o extrato do seu benefício e viu um desconto que não reconhece: um empréstimo consignado que ela nunca pediu.',
+        },
+        {
+          type: 'simulation',
+          heading: 'Transcrição de exemplo visual da cartilha (extratos)',
+          text: 'Extrato do mês anterior: benefício de R$ 1.518,00, sem descontos. Extrato deste mês: benefício de R$ 1.518,00, empréstimo consignado de - R$ 72,00, valor recebido de R$ 1.446,00.',
+        },
+        {
+          type: 'protect',
+          heading: 'O que fazer',
+          items: [
+            'Confira sempre o extrato do seu benefício.',
+            'Viu um desconto que não reconhece? Procure os canais oficiais do banco ou do INSS.',
+          ],
+          source: 'INSS, Idec.',
+        },
+        {
+          type: 'note',
+          heading: 'Para lembrar',
+          text: 'Não ignore descontos que você não reconhece.',
+        },
+      ],
+    },
+    {
+      id: 'voce-meu-inss',
+      title: '2. Quem Está Entrando na Sua Conta? (Meu INSS / Gov.br)',
+      blocks: [
+        {
+          type: 'paragraph',
+          heading: 'Como funciona',
+          text: 'Dona Lúcia acessou o Meu INSS pelo celular e viu um acesso que não reconhece. Ela ficou atenta e decidiu tomar algumas precauções.',
+        },
+        {
+          type: 'simulation',
+          heading: 'Transcrição de exemplo visual da cartilha (acessos recentes)',
+          text: 'Celular de Lúcia, Cuiabá, hoje, 09:12 (você). Computador, Cuiabá, ontem, 18:40 (você). Aparelho desconhecido, outra cidade, 03:27.',
+        },
+        {
+          type: 'protect',
+          heading: 'O que fazer',
+          items: [
+            'Acesse o Meu INSS ou o Gov.br digitando o endereço no navegador ou pelo aplicativo oficial.',
+            'Proteja suas credenciais e mantenha sua senha em sigilo.',
+          ],
+          source: 'INSS, Gov.br.',
+        },
+        {
+          type: 'note',
+          heading: 'Para lembrar',
+          text: 'Nunca compartilhe suas senhas ou códigos.',
+        },
+      ],
+    },
+    {
+      id: 'voce-familiar',
+      title: '3. A Foto é Conhecida. Mas Quem Está Escrevendo? (Falso Familiar no WhatsApp)',
+      blocks: [
+        {
+          type: 'paragraph',
+          heading: 'Como funciona',
+          text: 'Dona Maria recebe uma mensagem do "neto", com a foto de sempre, pedindo dinheiro para uma emergência.',
+        },
+        {
+          type: 'simulation',
+          heading: 'Transcrição de exemplo visual da cartilha (WhatsApp falso)',
+          text: '"Meu neto" (número desconhecido): "Oi, vó! Troquei de número, salva esse aqui. Tive um problema e preciso de uma ajuda urgente. Pode me transferir um valor agora? Não dá pra ligar."',
+        },
+        {
+          type: 'alert',
+          heading: 'Sinais de alerta',
+          items: [
+            'Número novo usando a foto de alguém da família.',
+            'Pedido de dinheiro com urgência.',
+            'Pix para conta em nome de outra pessoa.',
+            'Foge de ligação e de chamada de vídeo.',
+          ],
+        },
+        {
+          type: 'protect',
+          heading: 'O que fazer',
+          items: [
+            'Ligue para o número antigo ou faça uma chamada de vídeo antes de enviar qualquer valor.',
+          ],
+          source: 'Idec, Agência Brasil.',
+        },
+        {
+          type: 'note',
+          heading: 'Para lembrar',
+          text: 'Antes de transferir, confirme por outro meio.',
+        },
+      ],
+    },
+    {
+      id: 'voce-banco',
+      title: '4. Uma Ligação que Sabia Demais (Falso Atendente Bancário)',
+      blocks: [
+        {
+          type: 'paragraph',
+          heading: 'Como funciona',
+          text: 'Dona Laura recebeu uma ligação de alguém que disse ser do banco. A pessoa sabia seu nome e alguns dados pessoais, e pediu que ela instalasse um aplicativo para "resolver um problema na conta".',
+        },
+        {
+          type: 'alert',
+          heading: 'O banco NUNCA:',
+          items: [
+            'Pede que você instale aplicativos.',
+            'Pede sua senha ou códigos por SMS.',
+            'Manda motoboy buscar cartão.',
+          ],
+        },
+        {
+          type: 'protect',
+          heading: 'Como se proteger',
+          items: [
+            'Encerre a chamada.',
+            'Depois, fale com o banco por um canal oficial — o número atrás do cartão.',
+          ],
+          source: 'Febraban, Serasa.',
+        },
+        {
+          type: 'note',
+          heading: 'Para lembrar',
+          text: 'Banco não pede para instalar app por telefone.',
+        },
+      ],
+    },
+    {
+      id: 'voce-cartao',
+      title: '5. O Valor na Maquininha é o Valor da Compra? (Fraude com Cartão)',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'Confira antes de aproximar, inserir ou digitar a senha.',
+        },
+        {
+          type: 'paragraph',
+          heading: 'Como funciona',
+          text: 'Dona Helena percebe que o valor mostrado na maquininha (R$ 87,90) não corresponde ao preço combinado (R$ 49,90). Ela fica atenta e decide conferir antes de pagar.',
+        },
+        {
+          type: 'protect',
+          heading: 'O que fazer',
+          items: [
+            'Confira o valor na tela antes de pagar.',
+            'Se algo parecer diferente, cancele e peça ajuda.',
+            'Não entregue seu cartão na mão de ninguém.',
+          ],
+          source: 'Banco Central, Procon.',
+        },
+        {
+          type: 'note',
+          heading: 'Para lembrar',
+          text: 'Não confirme uma compra sem conferir o valor.',
+        },
+      ],
+    },
+    {
+      id: 'voce-delivery',
+      title: '6. Um Presente Pode Trazer uma Cobrança Escondida (Falso Delivery)',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'Desconfie de taxas que não foram combinadas.',
+        },
+        {
+          type: 'paragraph',
+          heading: 'Como funciona',
+          text: 'Dona Helena recebeu uma cesta que não esperava. O entregador disse que era um presente, mas que ela precisaria pagar uma taxa na maquininha para receber.',
+        },
+        {
+          type: 'protect',
+          heading: 'O que fazer',
+          items: [
+            'Pergunte a quem enviou antes de pagar qualquer coisa.',
+            'Não entregue o cartão nem informe a senha.',
+          ],
+          source: 'Procon, Agência Brasil.',
+        },
+        {
+          type: 'note',
+          heading: 'Para lembrar',
+          text: 'Uma cobrança surpresa merece confirmação.',
+        },
+      ],
+    },
+    {
+      id: 'voce-lojas',
+      title: '7. O Produto Existe. A Loja Também? (Lojas Falsas na Internet)',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'Antes de comprar, confira os sinais da loja: endereço estranho, preço bom demais e avaliações que não parecem reais.',
+        },
+        {
+          type: 'paragraph',
+          heading: 'Como funciona',
+          text: 'Dona Helena encontrou um anúncio de um produto que lhe interessou. Antes de pagar, parou para verificar se a loja era confiável.',
+        },
+        {
+          type: 'protect',
+          heading: 'O que fazer',
+          items: [
+            'Pesquise a loja por canais independentes (Reclame Aqui, Procon).',
+            'Desconfie de preços muito baixos e confira o endereço do site.',
+          ],
+          source: 'Procon, Idec.',
+        },
+        {
+          type: 'note',
+          heading: 'Para lembrar',
+          text: 'Confira a loja antes de informar dados ou pagar.',
+        },
+      ],
+    },
+    {
+      id: 'voce-sequestro',
+      title: '8. A Ligação que Tenta Impedir Você de Pensar (Falso Sequestro)',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'Respire e confirme antes de agir.',
+        },
+        {
+          type: 'paragraph',
+          heading: 'Como funciona',
+          text: 'Dona Helena recebe uma ligação inesperada com uma notícia assustadora sobre alguém da família. Quem liga exige pressa e pede que ela não desligue.',
+        },
+        {
+          type: 'protect',
+          heading: 'O que fazer',
+          items: [
+            'Desligue e procure a pessoa por um contato que você já conhece.',
+            'Se houver risco imediato, ligue 190.',
+          ],
+          source: 'Polícia Civil, Agência Brasil.',
+        },
+        {
+          type: 'note',
+          heading: 'Para lembrar',
+          text: 'Não faça transferências sob pressão.',
+        },
+      ],
+    },
+    {
+      id: 'voce-e-agora',
+      title: '9. Percebi que Era um Golpe. E Agora?',
+      blocks: [
+        {
+          type: 'checklist',
+          heading: 'Calma! Veja o que fazer em cada caso',
+          items: [
+            'Dinheiro: avise o banco pelos canais oficiais e peça o MED (Mecanismo Especial de Devolução do Pix).',
+            'Senhas / celular: troque as senhas e proteja suas contas.',
+            'Benefício: acesse o Meu INSS por canal oficial ou ligue 135.',
+            'Registre um B.O., pela internet ou na delegacia.',
+            'Procure o Procon, quando for necessário, para orientação.',
+          ],
+          source: 'Banco Central, Idec.',
+        },
+        {
+          type: 'note',
+          heading: 'Para lembrar',
+          text: 'Aja rápido: quanto antes, maiores as chances.',
+        },
+      ],
+    },
+    {
+      id: 'voce-habitos',
+      title: '10. Cinco Hábitos que Fazem Diferença',
+      blocks: [
+        {
+          type: 'checklist',
+          heading: 'No dia a dia',
+          items: [
+            'Pare e respire antes de responder.',
+            'Confira mensagens, ligações e endereços de sites.',
+            'Nunca compartilhe senhas ou códigos.',
+            'Confirme pedidos de dinheiro por outro contato.',
+            'Peça ajuda a alguém de confiança.',
+          ],
+        },
+        {
+          type: 'protect',
+          heading: 'Telefones e canais úteis',
+          items: [
+            '135 — INSS.',
+            '190 — Polícia.',
+            '100 — Direitos Humanos.',
+            '151 — Procon.',
+            'gov.br — Meu INSS.',
+            'consumidor.gov.br — Reclamações.',
+          ],
         },
       ],
     },
